@@ -1,33 +1,74 @@
-<?php 
+<?php
 require_once("db.php");
+require_once("shop_db.php");
 session_start();
-//if the customer is logged in hold the customer_id in logged in 
+require_once("ui.php");
+//if the customer is logged in hold the customer_id in logged in
 $loggedIn = isset($_SESSION["customer_id"]);
 $name = $_SESSION["name"] ?? "";
 $categories = getCategories();
 $products = [];
-
-if(isset($_POST['category_id'])&& !empty($_POST['category_id']))
-    {
-        $products = getProductsByCategory($_POST['category_id']);
-    }
+$selectedCategory = $_POST['category_id'] ?? "";
+$message = "";
+$messageColor = "green";
 
 //when add to cart is pressed
-if(isset($_POST["addToCart"]))
+if(isset($_POST["addToCart"]) && $loggedIn)
     {
-        //call add to cart funciton with $_SESSION["customer_id"],$_POST["product_id"], $_POST["quantity"]
+        $pid = int_input($_POST, "product_id", 1);
+        $qty = int_input($_POST, "quantity", 1);
+        if($pid === null)
+            {
+                $message = "Product does not exist.";
+                $messageColor = "red";
+            }
+        elseif($qty === null)
+            {
+                $message = "Enter a quantity of 1 or more.";
+                $messageColor = "red";
+            }
+        else
+            {
+                try
+                {
+                    $err = addToCart($_SESSION["customer_id"], $pid, $qty);
+                    if($err)
+                        {
+                            $message = $err;
+                            $messageColor = "red";
+                        }
+                    else
+                        {
+                            $p = getProductInfo($pid);
+                            $message = "Added $qty × {$p['name']} to your cart.";
+                        }
+                }
+                catch (PDOException $e)
+                {
+                    $message = "Could not add to cart: " . $e->getMessage();
+                    $messageColor = "red";
+                }
+            }
+    }
+
+//load the products for the selected category (the add to cart form sends it back so the list stays)
+if(!empty($selectedCategory))
+    {
+        $products = getProductsByCategory($selectedCategory);
     }
 ?>
 
 <html>
     <head>
+        <meta charset="utf-8">
         <title>Husky Store</title>
     </head>
     <body>
-       <?php 
+       <?php
     if($loggedIn){
         ?>
-            <br><p>Welcome, <?=$name?>!</p>
+            <br><p>Welcome, <?=h($name)?>!</p>
+            <p><a href="cart.php">View cart</a> | <a href="orders.php">My orders</a></p>
         <?php
     }
     ?>
@@ -38,9 +79,9 @@ if(isset($_POST["addToCart"]))
             <?php
     foreach($categories as $category)
         {
-            ?> 
-            <option value = "<?=$category['category_id'] ?>">
-                <?=$category["name"]?>
+            ?>
+            <option value = "<?=h($category['category_id'])?>" <?= $category['category_id'] == $selectedCategory ? "selected" : "" ?>>
+                <?=h($category["name"])?>
             </option>
             <?php
         }
@@ -49,36 +90,48 @@ if(isset($_POST["addToCart"]))
         <input type = "submit" value="Search">
     </form>
 
-    <?php 
+    <?php
     if(!$loggedIn){
         ?>
-            <p><a href="login.php">login in</a> to add products to your cart.</p>
+            <p><a href="login.php">Log in</a> to add products to your cart.</p>
         <?php
     }
     ?>
 
-    </body>
+    <?php
+    if($message !== ""){
+        ?>
+            <p style="color:<?=$messageColor?>"><b><?=h($message)?></b>
+            <?php if($messageColor === "green"){ ?> <a href="cart.php">View cart</a><?php } ?></p>
+        <?php
+    }
+    ?>
+
     <h2>Products</h2>
-    <table border="2"> 
+    <table border="2">
         <tr>
             <th>Product</th>
             <th>Description</th>
             <th>Price</th>
             <th>In Stock</th>
+            <?php if($loggedIn){ ?>
             <th>Add To Cart</th>
-
+            <?php } ?>
         </tr>
     <?php
     foreach($products as $product)
         {
+            //only active products are shown
+            if($product['discontinued'])
+                {
+                    continue;
+                }
             ?>
             <tr>
-                <td><?=$product['name']?></td>
-                <td><?=$product['description']?></td>
-                <td><?=$product['price']?></td>
-                <td><?=$product['stock_qty']?></td>
-                
-            
+                <td><?=h($product['name'])?></td>
+                <td><?=h($product['description'])?></td>
+                <td><?=money($product['price'])?></td>
+                <td><?=h($product['stock_qty'])?></td>
 
             <?php
             if($loggedIn)
@@ -86,16 +139,19 @@ if(isset($_POST["addToCart"]))
                     ?>
                         <td>
                             <form method = "post">
-                                
-                                <input type = "hidden" 
+
+                                <input type = "hidden"
                                     name ="product_id"
-                                    value="<?= $product['product_id']?>">
-                                
+                                    value="<?=h($product['product_id'])?>">
+
+                                <input type = "hidden"
+                                    name ="category_id"
+                                    value="<?=h($selectedCategory)?>">
+
                                 <input type ="number"
-                                    name="quantity
+                                    name="quantity"
                                     value="1"
-                                    min="1"
-                                    max="<?=$product['stock_qty']?>">
+                                    min="1">
 
                                 <input type ="submit"
                                     name="addToCart"
@@ -111,5 +167,5 @@ if(isset($_POST["addToCart"]))
         ?>
     </table>
 
+    </body>
 </html>
-

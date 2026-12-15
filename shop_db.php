@@ -123,10 +123,10 @@ function getOrders($cust_id)
 {
     $dbh = connectDB();
     $stmt = $dbh->prepare(
-        "SELECT order_num, order_date, status, total
+        "SELECT order_number, order_date, status, total
          FROM Orders
          WHERE customer_id = :cust_id
-         ORDER BY order_date DESC, order_num DESC");
+         ORDER BY order_date DESC, order_number DESC");
     $stmt->bindParam(":cust_id", $cust_id, PDO::PARAM_INT);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -135,18 +135,18 @@ function getOrders($cust_id)
 /* Item orders with customer id checked so a customer
  * can only ever see their own.
  */
-function getOrderDetails($order_num, $cust_id)
+function getOrderDetails($order_number, $cust_id)
 {
     $dbh = connectDB();
     $stmt = $dbh->prepare(
         "SELECT od.product_id, p.name, od.price_at_order, od.quantity,
                 od.price_at_order * od.quantity AS subtotal
          FROM OrderDetails od
-         JOIN Orders o  ON od.order_num = o.order_num
+         JOIN Orders o  ON od.order_number = o.order_number
          JOIN Product p ON od.product_id = p.product_id
-         WHERE od.order_num = :order_num AND o.customer_id = :cust_id
+         WHERE od.order_number = :order_number AND o.customer_id = :cust_id
          ORDER BY od.product_id");
-    $stmt->bindParam(":order_num", $order_num, PDO::PARAM_INT);
+    $stmt->bindParam(":order_number", $order_number, PDO::PARAM_INT);
     $stmt->bindParam(":cust_id", $cust_id, PDO::PARAM_INT);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);

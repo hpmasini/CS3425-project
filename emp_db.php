@@ -140,7 +140,7 @@ function getStockHistory($product_id)
     $stmt = $dbh->prepare(
         "SELECT h.update_time, h.action_type, h.old_stock, h.new_stock,
                 h.new_stock - IFNULL(h.old_stock, 0) AS change_qty,
-                h.order_num, e.username AS employee, c.username AS customer
+                h.order_number, e.username AS employee, c.username AS customer
          FROM ProductHistory h
          LEFT JOIN Employee e ON h.employee_id = e.employee_id
          LEFT JOIN Customer c ON h.customer_id = c.customer_id

@@ -2,8 +2,8 @@
 require_once("ui.php");
 require_once("emp_db.php");
 
-// Replace w/ customer login check later
-$emp_id = 2;
+// TEMP: replace w/ employee login check once employee login exists
+$emp_id = 2;   // tom
 
 // Restock & price changes
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -50,40 +50,40 @@ $selected = $selected_id ? getProduct($selected_id) : null;
 
 page_top('Employee: Products', employee_links());
 ?>
-<p class="hint">Choose a product to restock it, change its price, or see its stock and price history.</p>
+<p>Choose a product to restock it, change its price, or see its stock and price history.</p>
 
-<table>
+<table border="1" cellpadding="5">
     <tr>
         <th>ID</th>
         <th>Product</th>
         <th>Category</th>
-        <th class="num">Price</th>
-        <th class="num">Stock</th>
-        <th class="num">Restock at</th>
+        <th align="right">Price</th>
+        <th align="right">Stock</th>
+        <th align="right">Restock at</th>
         <th></th>
     </tr>
     <?php foreach ($products as $p): ?>
-        <tr<?= ($selected && $p['product_id'] == $selected['product_id']) ? ' class="selected"' : '' ?>>
+        <tr<?= ($selected && $p['product_id'] == $selected['product_id']) ? ' style="background:#dde8f5"' : '' ?>>
             <td><?= h($p['product_id']) ?></td>
             <td>
                 <?= h($p['name']) ?>
                 <?php if ($p['discontinued']): ?>
-                    <span class="warn">Discontinued</span>
+                    <span style="color:red">Discontinued</span>
                 <?php elseif ($p['stock_qty'] < $p['restock_threshold']): ?>
-                    <span class="warn">Low stock</span>
+                    <span style="color:red">Low stock</span>
                 <?php endif; ?>
             </td>
             <td><?= h($p['category']) ?></td>
-            <td class="num"><?= money($p['price']) ?></td>
-            <td class="num"><?= h($p['stock_qty']) ?></td>
-            <td class="num"><?= h($p['restock_threshold']) ?></td>
+            <td align="right"><?= money($p['price']) ?></td>
+            <td align="right"><?= h($p['stock_qty']) ?></td>
+            <td align="right"><?= h($p['restock_threshold']) ?></td>
             <td><a href="emp_main.php?product_id=<?= h($p['product_id']) ?>">Select</a></td>
         </tr>
     <?php endforeach; ?>
 </table>
 
 <?php if ($selected_id && !$selected): ?>
-    <p class="msg error">No product with ID <?= h($selected_id) ?>.</p>
+    <p style="color:red">No product with ID <?= h($selected_id) ?>.</p>
 <?php elseif ($selected):
     $stock_hist = getStockHistory($selected['product_id']);
     $price_hist = getPriceHistory($selected['product_id']);
@@ -93,8 +93,8 @@ page_top('Employee: Products', employee_links());
        stock <strong><?= h($selected['stock_qty']) ?></strong>
        (restock at <?= h($selected['restock_threshold']) ?>)</p>
 
-    <div class="cols">
-        <form class="box" method="post" action="emp_main.php">
+    <div>
+        <form method="post" action="emp_main.php">
             <h3>Restock</h3>
             <input type="hidden" name="action" value="restock">
             <input type="hidden" name="product_id" value="<?= h($selected['product_id']) ?>">
@@ -105,7 +105,7 @@ page_top('Employee: Products', employee_links());
             <button type="submit">Save stock</button>
         </form>
 
-        <form class="box" method="post" action="emp_main.php">
+        <form method="post" action="emp_main.php">
             <h3>Change price</h3>
             <input type="hidden" name="action" value="price">
             <input type="hidden" name="product_id" value="<?= h($selected['product_id']) ?>">
@@ -119,23 +119,23 @@ page_top('Employee: Products', employee_links());
 
     <h3>Stock history</h3>
     <?php if (count($stock_hist) === 0): ?>
-        <p class="hint">No stock changes recorded.</p>
+        <p>No stock changes recorded.</p>
     <?php else: ?>
-        <table>
+        <table border="1" cellpadding="5">
             <tr>
                 <th>When</th>
                 <th>What</th>
                 <th>By</th>
-                <th class="num">Old stock</th>
-                <th class="num">New stock</th>
-                <th class="num">Change</th>
+                <th align="right">Old stock</th>
+                <th align="right">New stock</th>
+                <th align="right">Change</th>
             </tr>
             <?php foreach ($stock_hist as $s):
                 if ($s['action_type'] === 'INSERT') {
                     $what = 'Product added';
                 } elseif ($s['customer'] !== null) {
-                    $what = $s['change_qty'] < 0 ? "Purchase, order #{$s['order_num']}"
-                                                 : "Return, order #{$s['order_num']}";
+                    $what = $s['change_qty'] < 0 ? "Purchase, order #{$s['order_number']}"
+                                                 : "Return, order #{$s['order_number']}";
                 } else {
                     $what = 'Restock';
                 }
@@ -146,9 +146,9 @@ page_top('Employee: Products', employee_links());
                     <td><?= h($s['update_time']) ?></td>
                     <td><?= h($what) ?></td>
                     <td><?= h($by) ?></td>
-                    <td class="num"><?= $s['old_stock'] === null ? '' : h($s['old_stock']) ?></td>
-                    <td class="num"><?= h($s['new_stock']) ?></td>
-                    <td class="num"><?= ($s['change_qty'] > 0 ? '+' : '') . h($s['change_qty']) ?></td>
+                    <td align="right"><?= $s['old_stock'] === null ? '' : h($s['old_stock']) ?></td>
+                    <td align="right"><?= h($s['new_stock']) ?></td>
+                    <td align="right"><?= ($s['change_qty'] > 0 ? '+' : '') . h($s['change_qty']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </table>
@@ -156,23 +156,23 @@ page_top('Employee: Products', employee_links());
 
     <h3>Price history</h3>
     <?php if (count($price_hist) === 0): ?>
-        <p class="hint">No price changes recorded.</p>
+        <p>No price changes recorded.</p>
     <?php else: ?>
-        <table>
+        <table border="1" cellpadding="5">
             <tr>
                 <th>When</th>
                 <th>By</th>
-                <th class="num">Old price</th>
-                <th class="num">New price</th>
-                <th class="num">Change</th>
+                <th align="right">Old price</th>
+                <th align="right">New price</th>
+                <th align="right">Change</th>
             </tr>
             <?php foreach ($price_hist as $ph): ?>
                 <tr>
                     <td><?= h($ph['update_time']) ?></td>
                     <td><?= $ph['employee'] !== null ? h("Employee {$ph['employee']}") : '' ?></td>
-                    <td class="num"><?= $ph['old_price'] === null ? 'Starting price' : money($ph['old_price']) ?></td>
-                    <td class="num"><?= money($ph['new_price']) ?></td>
-                    <td class="num"><?php
+                    <td align="right"><?= $ph['old_price'] === null ? 'Starting price' : money($ph['old_price']) ?></td>
+                    <td align="right"><?= money($ph['new_price']) ?></td>
+                    <td align="right"><?php
                         if ($ph['pct_change'] === null) {
                             echo '';
                         } else {

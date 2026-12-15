@@ -2,8 +2,11 @@
 require_once("ui.php");
 require_once("shop_db.php");
 
-// Replace w/ customer login check later
-$cust_id = 1;   // bear
+// Customers only: anyone not logged in goes to the login page
+if (!isset($_SESSION['customer_id'])) {
+    redirect('login.php');
+}
+$cust_id = $_SESSION['customer_id'];
 
 // Submission handler
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -101,13 +104,13 @@ page_top('Your Cart', customer_links());
 if (count($items) === 0): ?>
     <p>Your cart is empty. <a href="cust_main.php">Browse products</a> to add something.</p>
 <?php else: ?>
-    <p class="hint">Current prices shown. See final price at checkout.</p>
-    <table>
+    <p>Current prices shown. See final price at checkout.</p>
+    <table border="1" cellpadding="5">
         <tr>
             <th>Product</th>
-            <th class="num">Price</th>
+            <th align="right">Price</th>
             <th>Quantity</th>
-            <th class="num">Subtotal</th>
+            <th align="right">Subtotal</th>
             <th></th>
         </tr>
         <?php foreach ($items as $it): ?>
@@ -115,34 +118,34 @@ if (count($items) === 0): ?>
                 <td>
                     <?= h($it['name']) ?>
                     <?php if ($it['discontinued']): ?>
-                        <span class="warn">Not available</span>
+                        <span style="color:red">Not available</span>
                     <?php elseif ($it['quantity'] > $it['stock_qty']): ?>
-                        <span class="warn">Only <?= h($it['stock_qty']) ?> in stock</span>
+                        <span style="color:red">Only <?= h($it['stock_qty']) ?> in stock</span>
                     <?php endif; ?>
                 </td>
-                <td class="num"><?= money($it['price']) ?></td>
+                <td align="right"><?= money($it['price']) ?></td>
                 <td>
-                    <form class="inline" method="post" action="cart.php">
+                    <form method="post" action="cart.php">
                         <input type="hidden" name="action" value="update">
                         <input type="hidden" name="product_id" value="<?= h($it['product_id']) ?>">
                         <input type="number" name="quantity" min="0" value="<?= h($it['quantity']) ?>"
                                aria-label="Quantity for <?= h($it['name']) ?>">
-                        <button type="submit" class="small">Update</button>
+                        <button type="submit">Update</button>
                     </form>
                 </td>
-                <td class="num"><?= money($it['subtotal']) ?></td>
+                <td align="right"><?= money($it['subtotal']) ?></td>
                 <td>
-                    <form class="inline" method="post" action="cart.php">
+                    <form method="post" action="cart.php">
                         <input type="hidden" name="action" value="remove">
                         <input type="hidden" name="product_id" value="<?= h($it['product_id']) ?>">
-                        <button type="submit" class="small secondary">Remove</button>
+                        <button type="submit">Remove</button>
                     </form>
                 </td>
             </tr>
         <?php endforeach; ?>
-        <tr class="total">
-            <td colspan="3">Total</td>
-            <td class="num"><?= money($total) ?></td>
+        <tr>
+            <td colspan="3"><b>Total</b></td>
+            <td align="right"><b><?= money($total) ?></b></td>
             <td></td>
         </tr>
     </table>
@@ -150,7 +153,7 @@ if (count($items) === 0): ?>
     <form method="post" action="cart.php">
         <input type="hidden" name="action" value="checkout">
         <button type="submit">Check out</button>
-        <a class="button secondary" href="cust_main.php">Keep shopping</a>
+        <a href="cust_main.php">Keep shopping</a>
     </form>
 <?php endif;
 

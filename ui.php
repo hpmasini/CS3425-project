@@ -38,7 +38,8 @@ if (!function_exists('show_flash')) {
         if (!empty($_SESSION['flash'])) {
             $f = $_SESSION['flash'];
             unset($_SESSION['flash']);
-            echo '<p class="msg ' . h($f['type']) . '">' . h($f['text']) . '</p>';
+            $color = $f['type'] === 'ok' ? 'green' : 'red';
+            echo "<p style='color:$color'><b>" . h($f['text']) . '</b></p>';
         }
     }
 }
@@ -79,28 +80,24 @@ if (!function_exists('employee_links')) {
     }
 }
 
-// Displauys link at the top of every page
+// Displays the nav links at the top of every page
 if (!function_exists('page_top')) {
     function page_top($title, $links = [])
     {
+        $nav = [];
+        foreach ($links as $label => $url) {
+            $nav[] = '<a href="' . h($url) . '">' . h($label) . '</a>';
+        }
         ?>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
     <title><?= h($title) ?> - Husky Store</title>
-    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-    <a class="brand" href="cust_main.php">Husky Store</a>
-    <nav>
-        <?php foreach ($links as $label => $url): ?>
-            <a href="<?= h($url) ?>"><?= h($label) ?></a>
-        <?php endforeach; ?>
-    </nav>
-</header>
-<main>
+<p><b>Husky Store</b> | <?= implode(' | ', $nav) ?></p>
+<hr>
 <h1><?= h($title) ?></h1>
 <?php
         show_flash();
@@ -110,6 +107,6 @@ if (!function_exists('page_top')) {
 if (!function_exists('page_bottom')) {
     function page_bottom()
     {
-        echo "</main>\n</body>\n</html>\n";
+        echo "</body>\n</html>\n";
     }
 }
