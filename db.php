@@ -54,7 +54,64 @@ function authenticateEmployee($user, $passwd)
 		die();
 	}
 }
-
+//register customer 
+function registerCustomer($username, $first_name, $last_name, $email, $ship_street, $ship_city,$ship_state, $ship_zip)
+{
+	$username = trim($username);
+	$first_name = trim($first_name);
+	$last_name = trim($last_name);
+	$email = strtolower(trim($email));
+	$ship_street = trim($ship_street);
+	$ship_city = trim($ship_city);
+	$ship_state = strtoupper(trim($ship_state));
+	$ship_zip = trim($ship_zip);
+	if($username==''||$password==''||$firstname==''||$last_name==''||$last_name==''||
+		$email==''||$ship_street==''||$ship_city==''||$ship_state==''||$ship_zip=='')
+		{
+			return['success'=>false, 'error'=>'All fields required'];
+		}
+	try{
+		$dbh = connectDB();
+		$dbh->beginTransaction();
+		$isDup = $dbh->prepare(
+			"select 1 from Customer where username = :username or email = :email limit 1")
+		$isDup->execute([':username'=>$username, ':email'=>$email]);
+		if($isDup->fetchCollumn()){
+			// cancel transaction and return error message
+			$dbh->rollBack;
+			return['success'=>false, 'error'=>'Username or email already in use.'];
+		}
+		//get next id
+		$nextId = (int) $dbh->query("select coalesce(max(customer_id),0)+1 from customer")->fetchColumn();
+		$hashed = hash('sha256', $password);
+		$insert = $dbh->prepare(
+			"insert into customer(customer_id, username, password_hash, first_name, last_name,
+			email, ship_street, ship_city, ship_state, ship_zip) 
+			values(:customer_id, :username, :password_hash, :first_name, :last_name,
+			:email, :ship_street, :ship_city, :ship_state, :ship_zip) "
+		)
+		$insert->execute([
+			:customer_id=>$nextId, 
+			:username=>$username, 
+			:password_hash=> $hashed, 
+			:first_name=>$first_name, 
+			:last_name=>$last_name,
+			:email=>$email, 
+			:ship_street=>$ship_street, 
+			:ship_city=>$ship_city, 
+			:ship_state=>$ship_state, 
+			:ship_zip=>$ship_zip]);
+		$dbh->commit();
+		return ['success'=>true, 'customer_id'=>$nextID];
+	}
+	catch (PDOException $e) 
+	{
+		if(isset($dbh)&&$dbh->inTransaction()){
+			$dbh->rollBack();
+		}
+		return['success'=>false, 'error' =>'DB error:' . $e->getMessage()];
+	}
+}
 //returns all categories in db
 function getCategories()
 {
