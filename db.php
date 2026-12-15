@@ -13,16 +13,16 @@ function authenticateCustomer($user, $passwd)
 	{
 		$dbh = connectDB();
 		$hashed = hash('sha256', $passwd); //Use PHP's hash function, same as sha2()
-		$statement = $dbh->prepare("SELECT count(*) FROM Customer ".
+		$statement = $dbh->prepare("SELECT * FROM Customer ".
 			"where username = :username and password_hash=:password");
 
 		$statement->bindParam(":username", $user);
 		$statement->bindParam(":password", $hashed);
 
 		$result = $statement->execute();
-		$row=$statement->fetch();
+		$row=$statement->fetch(PDO::FETCH_ASSOC);
 		$dbh=null;
-		return $row[0];
+		return $row;
 	}
 	catch (PDOException $e) 
 	{
@@ -61,7 +61,7 @@ function getCategories()
 	try
 	{
 		$dbh = connectDB();
-		$statement = $dbh->prepare("select * from category order by name");
+		$statement = $dbh->prepare("select * from Category order by name");
 		$statement->execute();
 		$rows = $statement->fetchAll();
 		$dbh = null;
