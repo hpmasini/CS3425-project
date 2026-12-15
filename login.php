@@ -6,7 +6,7 @@ if (isset($_POST["login"])) {
 
     if ($customer) {
 		$_SESSION["customer_id"]=$customer["customer_id"];
-        $_SESSION["name"]=$customer["name"];
+        $_SESSION["name"]=$customer["first_name"];
 
         header("Location: cust_main.php");
         return;
