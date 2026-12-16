@@ -12,6 +12,14 @@ $selectedCategory = $_POST['category_id'] ?? "";
 $message = "";
 $messageColor = "green";
 
+//logout 
+if(isset($_POST["logout"])){
+    session_unset();
+    session_destroy();
+    header("Location: cust_main.php");
+    exit;
+}
+
 //when add to cart is pressed
 if(isset($_POST["addToCart"]) && $loggedIn)
     {
@@ -68,7 +76,16 @@ if(!empty($selectedCategory))
     if($loggedIn){
         ?>
             <br><p>Welcome, <?=h($name)?>!</p>
-            <p><a href="cart.php">View cart</a> | <a href="orders.php">My orders</a></p>
+            <form method ="post" style = "text-align: right;">
+                <button type = "submit" name = "logout">Log out</button>
+            </form>
+            <p style="text-align: right;"><a href="cart.php">View cart</a> | <a href="change_password.php">Change Password</a> | <a href="orders.php">My orders     </a></p>
+            
+        <?php
+    }
+    else {
+        ?>
+            <p style="text-align: right;"><a href="login.php">login</a> | <a href="register.php">Register     </a></p>
         <?php
     }
     ?>
@@ -93,7 +110,7 @@ if(!empty($selectedCategory))
     <?php
     if(!$loggedIn){
         ?>
-            <p><a href="login.php">Log in</a> to add products to your cart.</p>
+            <p><a href="login.php">Login</a> to add products to your cart.</p>
         <?php
     }
     ?>

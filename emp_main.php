@@ -1,10 +1,28 @@
 <?php
+session_start(); 
 require_once("ui.php");
 require_once("emp_db.php");
 
-// TEMP: replace w/ employee login check once employee login exists
-$emp_id = 2;   // tom
-
+// employee login check
+if(!isset($_SESSION["employee_id"]))
+    {
+        header("Location: emp_login.php");
+        exit;
+    }
+$emp_id = $_SESSION["employee_id"];
+// ensures employees changed passwords
+if(empty($_SESSION["has_logged_in"]))
+    {
+        header("Location: emp_change_password.php");
+        exit;
+    }
+//logout
+if(isset($_POST["logout"])){
+    session_unset();
+    session_destroy();
+    header("Location: cust_main.php");
+    exit;
+}
 // Restock & price changes
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -51,7 +69,9 @@ $selected = $selected_id ? getProduct($selected_id) : null;
 page_top('Employee: Products', employee_links());
 ?>
 <p>Choose a product to restock it, change its price, or see its stock and price history.</p>
-
+            <form method ="post" style = "text-align: right;">
+                <button type = "submit" name = "logout">Log out</button>
+            </form>
 <table border="1" cellpadding="5">
     <tr>
         <th>ID</th>
