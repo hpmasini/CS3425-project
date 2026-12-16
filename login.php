@@ -39,7 +39,7 @@ if ($success !="")
   password: <input type="password" name="password"><br>
   <input type="submit" name="login" value="login">
 <p>Employee login <a href="emp_login.php">here.</a></p>
-
+<p>Return home <a href="cust_main.php">here.</a></p>
 </form>
 </body>
 </html>

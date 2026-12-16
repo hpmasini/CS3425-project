@@ -38,6 +38,7 @@ if ($error!=="")
   username: <input type="text" name="username"><br>
   password: <input type="password" name="password"><br>
   <input type="submit" name="login" value="login">
+  <p>Return to customer login <a href="login.php">here.</a></p>
 </form>
 </body>
 </html>
